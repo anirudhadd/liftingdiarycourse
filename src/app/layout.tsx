@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { ClerkProvider, SignInButton, SignUpButton, Show, UserButton } from "@clerk/nextjs";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -27,7 +28,24 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <ClerkProvider>
+          <header>
+            <Show when="signed-out">
+              <SignInButton mode="modal">
+                <button style={{ padding: '8px 16px', borderRadius: '6px', border: '1px solid #6b7280', fontSize: '14px', fontWeight: 500, cursor: 'pointer', background: 'transparent', color: '#fff' }}>Sign in</button>
+              </SignInButton>
+              <SignUpButton mode="modal">
+                <button style={{ padding: '8px 16px', borderRadius: '6px', border: 'none', fontSize: '14px', fontWeight: 500, cursor: 'pointer', background: '#fff', color: '#000' }}>Sign up</button>
+              </SignUpButton>
+            </Show>
+            <Show when="signed-in">
+              <UserButton />
+            </Show>
+          </header>
+          {children}
+        </ClerkProvider>
+      </body>
     </html>
   );
 }
