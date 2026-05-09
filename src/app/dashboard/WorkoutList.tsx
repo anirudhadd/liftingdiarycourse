@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,14 +15,19 @@ type Workout = {
   startedAt: Date | null;
 };
 
-export default function WorkoutList({ workouts }: { workouts: Workout[] }) {
-  const [date, setDate] = useState<Date>(new Date());
+export default function WorkoutList({
+  workouts,
+  selectedDate,
+}: {
+  workouts: Workout[];
+  selectedDate: Date;
+}) {
+  const router = useRouter();
 
-  const selectedDateStr = format(date, "yyyy-MM-dd");
-  const filtered = workouts.filter((w) => {
-    const workoutDate = w.startedAt ?? w.createdAt;
-    return format(workoutDate, "yyyy-MM-dd") === selectedDateStr;
-  });
+  function handleDateSelect(d: Date | undefined) {
+    if (!d) return;
+    router.push(`/dashboard?date=${format(d, "yyyy-MM-dd")}`);
+  }
 
   return (
     <div className="p-6 max-w-2xl mx-auto space-y-6">
@@ -32,14 +37,14 @@ export default function WorkoutList({ workouts }: { workouts: Workout[] }) {
           <PopoverTrigger asChild>
             <Button variant="outline" className="gap-2">
               <CalendarIcon className="h-4 w-4" />
-              {format(date, "do MMM yyyy")}
+              {format(selectedDate, "do MMM yyyy")}
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-auto p-0" align="end">
             <Calendar
               mode="single"
-              selected={date}
-              onSelect={(d) => d && setDate(d)}
+              selected={selectedDate}
+              onSelect={handleDateSelect}
               initialFocus
             />
           </PopoverContent>
@@ -48,12 +53,12 @@ export default function WorkoutList({ workouts }: { workouts: Workout[] }) {
 
       <div className="space-y-3">
         <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-          Workouts — {format(date, "do MMM yyyy")}
+          Workouts — {format(selectedDate, "do MMM yyyy")}
         </h2>
-        {filtered.length === 0 ? (
+        {workouts.length === 0 ? (
           <p className="text-muted-foreground text-sm">No workouts logged for this date.</p>
         ) : (
-          filtered.map((workout) => (
+          workouts.map((workout) => (
             <Card key={workout.id}>
               <CardHeader className="pb-1 pt-4 px-4">
                 <CardTitle className="text-base">{workout.name}</CardTitle>
