@@ -1,0 +1,1 @@
+commit any changes in the current branch and provide a suitable commit message for the code changes. Merge the current branch in the main branch and resolve any merge conflicts. then create a new branch called $ARGUMENTS
