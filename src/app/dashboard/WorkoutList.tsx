@@ -68,18 +68,20 @@ export default function WorkoutList({
           </div>
         ) : (
           workouts.map((workout) => (
-            <Card key={workout.id}>
-              <CardHeader className="pb-1 pt-4 px-4">
-                <CardTitle className="text-base">{workout.name}</CardTitle>
-              </CardHeader>
-              <CardContent className="px-4 pb-4">
-                <p className="text-sm text-muted-foreground">
-                  {workout.startedAt
-                    ? format(workout.startedAt, "h:mm a")
-                    : format(workout.createdAt, "h:mm a")}
-                </p>
-              </CardContent>
-            </Card>
+            <Link key={workout.id} href={`/dashboard/workout/${workout.id}`}>
+              <Card className="hover:bg-muted/50 transition-colors cursor-pointer">
+                <CardHeader className="pb-1 pt-4 px-4">
+                  <CardTitle className="text-base">{workout.name}</CardTitle>
+                </CardHeader>
+                <CardContent className="px-4 pb-4">
+                  <p className="text-sm text-muted-foreground">
+                    {workout.startedAt
+                      ? format(workout.startedAt, "h:mm a")
+                      : format(workout.createdAt, "h:mm a")}
+                  </p>
+                </CardContent>
+              </Card>
+            </Link>
           ))
         )}
       </div>

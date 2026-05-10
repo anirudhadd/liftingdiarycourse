@@ -1,0 +1,1 @@
+- [CLAUDE.md structure and conventions](claude_md_structure.md) — reference format and ordering conventions for doc file inclusion

@@ -152,21 +152,30 @@ const sql = neon(url.toString());
 
 Do **not** pass `process.env.DATABASE_URL` directly to `neon()`.
 
-## Date Parameters in Raw SQL — Use ISO Strings
+## Date Parameters — Always Use Postgres Timestamp Format
 
-The Neon HTTP driver does **not** serialize JavaScript `Date` objects inside raw `sql` template literals. It falls back to `Date.toString()` (e.g. `Sun May 10 2026 00:00:00 GMT+0530`), which Postgres rejects with a "Failed query" error.
+The Neon HTTP driver and Drizzle v0.45.x both have `Date` serialization issues that produce "Failed query" errors:
 
-Always call `.toISOString()` before interpolating a date into a raw `sql` tag:
+1. **Raw `sql` template literals** — the Neon driver falls back to `Date.toString()` (e.g. `Sun May 10 2026 00:00:00 GMT+0530`), which Postgres rejects.
+2. **Drizzle typed operators** (`gte`, `lt`, etc.) — Drizzle v0.45.x does **not** apply `mapToDriverValue` to `Date` params in comparison operators. The Neon driver serializes them as ISO strings with a `Z` suffix (e.g. `2026-05-10T18:30:00.000Z`), which Postgres cannot unambiguously cast to `timestamp without time zone`.
+
+The safe pattern for **any** date comparison against a `timestamp` column is to format the date as `YYYY-MM-DD HH:MM:SS.mmm` (no `T`, no `Z`) and use an explicit `::timestamp` cast in a raw `sql` tag:
 
 ```ts
-// WRONG — driver serializes Date as Date.toString(), Postgres rejects it
-sql`... >= ${someDate}`
+// Helper — use this whenever binding a Date to a timestamp column
+function toTimestamp(d: Date): string {
+  return d.toISOString().slice(0, -1).replace("T", " ");
+}
+
+// WRONG — ISO string with Z suffix, Postgres rejects for timestamp columns
+sql`${col} >= ${someDate.toISOString()}`
+
+// WRONG — Drizzle typed operators don't apply mapToDriverValue in v0.45.x
+gte(workouts.createdAt, someDate)
 
 // CORRECT
-sql`... >= ${someDate.toISOString()}`
+sql`${col} >= ${toTimestamp(someDate)}::timestamp`
 ```
-
-This only affects raw `sql` template literals. Drizzle's typed query builder (`.where(eq(...))`, `.values(...)`, etc.) handles `Date` objects correctly.
 
 ## What NOT to Do
 
