@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { format } from "date-fns";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, PlusCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -56,7 +57,15 @@ export default function WorkoutList({
           Workouts — {format(selectedDate, "do MMM yyyy")}
         </h2>
         {workouts.length === 0 ? (
-          <p className="text-muted-foreground text-sm">No workouts logged for this date.</p>
+          <div className="flex flex-col items-start gap-3">
+            <p className="text-muted-foreground text-sm">No workouts logged for this date.</p>
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/dashboard/workout/new?date=${format(selectedDate, "yyyy-MM-dd")}`}>
+                <PlusCircle className="h-4 w-4 mr-2" />
+                Create workout
+              </Link>
+            </Button>
+          </div>
         ) : (
           workouts.map((workout) => (
             <Card key={workout.id}>

@@ -2,6 +2,14 @@ import { db } from "@/db";
 import { workouts } from "@/db/schema";
 import { and, eq, sql } from "drizzle-orm";
 
+export async function createWorkout(userId: string, name: string, date: Date) {
+  const [workout] = await db
+    .insert(workouts)
+    .values({ userId, name, createdAt: date })
+    .returning();
+  return workout;
+}
+
 export async function getWorkoutsForUser(userId: string, date: Date) {
   const start = new Date(date);
   start.setHours(0, 0, 0, 0);
@@ -14,8 +22,8 @@ export async function getWorkoutsForUser(userId: string, date: Date) {
     .where(
       and(
         eq(workouts.userId, userId),
-        sql`COALESCE(${workouts.startedAt}, ${workouts.createdAt}) >= ${start}`,
-        sql`COALESCE(${workouts.startedAt}, ${workouts.createdAt}) < ${end}`
+        sql`COALESCE(${workouts.startedAt}, ${workouts.createdAt}) >= ${start.toISOString()}`,
+        sql`COALESCE(${workouts.startedAt}, ${workouts.createdAt}) < ${end.toISOString()}`
       )
     );
 }
